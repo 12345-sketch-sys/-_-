@@ -1,5 +1,5 @@
 # 1. 資料來源：本次使用資料來源於TriNetx
-# 2. 研究目的：研究2個cohort 的平均存活時間的差異
+# 2. 研究目的：研究2個cohort 的受限平均存活時間（Restricted Mean Survival Time, RMST）的差異
 # 3. 分析：
     (1)匯入資料
     (2)載入套件
