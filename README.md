@@ -1,16 +1,16 @@
-1. 資料來源 本次使用資料來源於TriNetx
-2. 研究目的：研究2個cohort 的平均存活時間的差異
-3. 分析：
+# 1. 資料來源 本次使用資料來源於TriNetx
+# 2. 研究目的：研究2個cohort 的平均存活時間的差異
+# 3. 分析：
     (1)匯入資料
     (2)載入套件
     (3)檢查資料缺失並進行填補
     (4)計算兩個cohort的RMST並比較差異
     (5)繪製出存活率差異的折線圖
 
-4.R的程式碼：(編寫過程有使用Chapgpt)
+# 4.R的程式碼：(編寫過程有使用Chapgpt)
 
 
-# 1. Load packages
+1. Load packages
 
 library(dplyr)
 library(tidyr)
@@ -18,7 +18,7 @@ library(ggplot2)
 library(scales)
 
 
-# 2. Import TriNetX KM Graph
+2. Import TriNetX KM Graph
 
 km <- read.csv(
   file.choose(), ##跳出視窗，手動點選要匯入的檔案
@@ -32,7 +32,7 @@ names(km) <- c(
 )
 
 
-# 3. Data cleaning
+3. Data cleaning
 
 
 km <- km %>%
@@ -44,32 +44,29 @@ km <- km %>%
     .direction = "down"
   )
 
-# Check data and missing values
+
 head(km) #查看前六筆資料
 summary(km) #描述性統計
 colSums(is.na(km)) #檢查缺漏值
 
 
 
-# 4. Annual Survival Rate Comparison
-# Define follow-up time points
+4. Annual Survival Rate Comparison
 year_points <- data.frame(
   Year = c("1 Year", "2 Years", "3 Years", "4 Years"),
   time = c(365, 730, 1095, 1461)
 )
 
-# Extract survival rates at each time point
+
 annual_survival <- year_points %>%
   left_join(km, by = "time") %>%
   mutate(
     Cohort1_Survival = s1 * 100,
     Cohort2_Survival = s2 * 100,
     
-    # Difference in percentage points
     Survival_Difference =
       (s1 - s2) * 100,
     
-    # 95% Confidence Intervals
     Cohort1_95CI = sprintf(
       "%.2f–%.2f%%", l1 * 100, u1 * 100
     ),
@@ -79,7 +76,7 @@ annual_survival <- year_points %>%
     )
   ) %>%
   
-  mutate(  ##將這三個欄位四捨五入到小數點後的第 2 位
+  mutate(  
     across(
       c(Cohort1_Survival,
         Cohort2_Survival,
@@ -88,9 +85,9 @@ annual_survival <- year_points %>%
     )
   ) %>%
   
-  select(   ##挑選需要的欄位，由左到右排列
+  select(   
     Year,
-    Time_Days = time,  ##將欄位time更改為Time_Days
+    Time_Days = time,  
     Cohort1_Survival,
     Cohort1_95CI,
     Cohort2_Survival,
@@ -98,17 +95,15 @@ annual_survival <- year_points %>%
     Survival_Difference
   )
 
-# Display results
+
 print(annual_survival)
 
 
 
-# 5. RMST Calculation
-# Define RMST function
+5. RMST Calculation
+
 calculate_rmst <- function(time, survival, tau) {
   
-#過濾掉遺漏值（NA)、負數時間，以及超過截斷點 tau 的資料
-#，並依照時間由小到大排序
   df <- data.frame(
     time = time,
     survival = survival
@@ -125,7 +120,7 @@ calculate_rmst <- function(time, survival, tau) {
     stop("No valid survival data.")
   }
   
-  # Add starting point: S(0) = 1
+
   if (df$time[1] > 0) {
     
     df <- bind_rows(
@@ -139,7 +134,7 @@ calculate_rmst <- function(time, survival, tau) {
     
   }
   
-  # Extend to tau if necessary
+
   if (tail(df$time, 1) < tau) {
     
     df <- bind_rows(
@@ -151,8 +146,7 @@ calculate_rmst <- function(time, survival, tau) {
     )
     
   }
-  
-  # Calculate area under the KM curve
+
   rmst <- sum(
     head(df$survival, -1) *
       diff(df$time)
@@ -163,13 +157,13 @@ calculate_rmst <- function(time, survival, tau) {
 
 
 
-# 6. Calculate RMST for Both Cohorts
+6. Calculate RMST for Both Cohorts
 
 
-# Set restricted follow-up period
+
 tau <- max(km$time, na.rm = TRUE)
 
-# Calculate RMST
+
 rmst_1 <- calculate_rmst(
   km$time,
   km$s1,
@@ -182,16 +176,15 @@ rmst_2 <- calculate_rmst(
   tau
 )
 
-# Create RMST results table
+
 rmst_result <- data.frame(
   Group = c("Cohort 1", "Cohort 2"),
   RMST_Days = c(rmst_1, rmst_2)
 )
 
-# Calculate RMST difference
+
 rmst_difference <- rmst_1 - rmst_2
 
-# Display results
 print(rmst_result)
 
 cat(
@@ -208,10 +201,9 @@ cat(
 
 
 
-# 7. Survival Difference Curve
+7. Survival Difference Curve
 
 
-# Calculate survival difference
 difference_data <- km %>%
   mutate(
     Survival_Difference = (s1 - s2) * 100
@@ -221,7 +213,6 @@ difference_data <- km %>%
     !is.na(Survival_Difference)
   )
 
-# Plot Survival Difference Curve
 ggplot(
   difference_data,
   aes(
@@ -235,7 +226,7 @@ ggplot(
     direction = "hv"
   ) +
   
-  ##在Y軸畫水平線
+
   geom_hline(
     yintercept = 0,
     linetype = "dashed"
