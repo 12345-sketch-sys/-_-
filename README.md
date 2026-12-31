@@ -9,18 +9,16 @@
 
 4.R的程式碼：(編寫過程有使用Chapgpt)
 
-# ==================================================
+
 # 1. Load packages
-# ==================================================
 
 library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(scales)
 
-# ==================================================
+
 # 2. Import TriNetX KM Graph
-# ==================================================
 
 km <- read.csv(
   file.choose(), ##跳出視窗，手動點選要匯入的檔案
@@ -33,9 +31,9 @@ names(km) <- c(
   "s2", "l2", "u2"
 )
 
-# ==================================================
+
 # 3. Data cleaning
-# ==================================================
+
 
 km <- km %>%
   mutate(across(everything(), as.numeric)) %>%  ##所有欄位全部強制轉換成純數字格
@@ -52,10 +50,8 @@ summary(km) #描述性統計
 colSums(is.na(km)) #檢查缺漏值
 
 
-# ==================================================
-# 4. Annual Survival Rate Comparison
-# ==================================================
 
+# 4. Annual Survival Rate Comparison
 # Define follow-up time points
 year_points <- data.frame(
   Year = c("1 Year", "2 Years", "3 Years", "4 Years"),
@@ -106,10 +102,8 @@ annual_survival <- year_points %>%
 print(annual_survival)
 
 
-# ==================================================
-# 5. RMST Calculation
-# ==================================================
 
+# 5. RMST Calculation
 # Define RMST function
 calculate_rmst <- function(time, survival, tau) {
   
@@ -168,9 +162,9 @@ calculate_rmst <- function(time, survival, tau) {
 }
 
 
-# ==================================================
+
 # 6. Calculate RMST for Both Cohorts
-# ==================================================
+
 
 # Set restricted follow-up period
 tau <- max(km$time, na.rm = TRUE)
@@ -213,9 +207,9 @@ cat(
 )
 
 
-# ==================================================
+
 # 7. Survival Difference Curve
-# ==================================================
+
 
 # Calculate survival difference
 difference_data <- km %>%
